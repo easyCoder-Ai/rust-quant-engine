@@ -3,7 +3,13 @@ mod indicators;
 mod models;
 
 use csv::Reader;
-use indicators::{ema, sma};
+use indicators::{
+    bollinger_bands,
+    ema,
+    macd,
+    rsi,
+    sma,
+};
 use models::PriceData;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -35,15 +41,34 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let ema_values = ema(&closes, 5);
 
+    let rsi_values = rsi(&closes, 5);
+
+    let macd_values = macd(&closes);
+
+    let (
+        middle_band,
+        upper_band,
+        lower_band,
+    ) = bollinger_bands(&closes, 5);
+
     println!("\nSMA:");
     println!("{:?}", sma_values);
 
     println!("\nEMA:");
     println!("{:?}", ema_values);
 
+    println!("\nRSI:");
+    println!("{:?}", rsi_values);
+
+    println!("\nMACD:");
+    println!("{:?}", macd_values);
+
     charts::draw_chart(
         &closes,
         &sma_values,
+        &ema_values,
+        &upper_band,
+        &lower_band,
     )?;
 
     println!("\nChart saved as chart.png");
